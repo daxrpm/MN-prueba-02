@@ -40,7 +40,7 @@ def eliminacion_gaussiana(A: np.ndarray) -> np.ndarray:
     if not isinstance(A, np.ndarray):
         logging.debug("Convirtiendo A a numpy array.")
         A = np.array(A)
-    assert A.shape[0] == A.shape[1] - 1, "La matriz A debe ser de tamaño n-by-(n+1)."
+    # assert A.shape[0] == A.shape[1] - 1, "La matriz A debe ser de tamaño n-by-(n+1)."
     n = A.shape[0]
 
     for i in range(0, n - 1):  # loop por columna
@@ -83,14 +83,32 @@ def eliminacion_gaussiana(A: np.ndarray) -> np.ndarray:
 
         print(f"\n{A}")
     # --- Sustitución hacia atrás
-    solucion = np.zeros(n)
-    solucion[n - 1] = A[n - 1, n] / A[n - 1, n - 1]
+    n_rows = A.shape[0]
+    n_cols = A.shape[1]
+    n_solutions = n_cols - n_rows
+    
+    if n_solutions == 1:
+        # Caso normal: sistema Ax = b
+        solucion = np.zeros(n_rows)
+        solucion[n_rows - 1] = A[n_rows - 1, n_cols - 1] / A[n_rows - 1, n_rows - 1]
 
-    for i in range(n - 2, -1, -1):
-        suma = 0
-        for j in range(i + 1, n):
-            suma += A[i, j] * solucion[j]
-        solucion[i] = (A[i, n] - suma) / A[i, i]
+        for i in range(n_rows - 2, -1, -1):
+            suma = 0
+            for j in range(i + 1, n_rows):
+                suma += A[i, j] * solucion[j]
+            solucion[i] = (A[i, n_cols - 1] - suma) / A[i, i]
+    else:
+        # Caso inversa: sistema [A|I] -> [I|A⁻¹]
+        solucion = np.zeros((n_rows, n_solutions))
+        for k in range(n_solutions):
+            solucion[n_rows - 1, k] = A[n_rows - 1, n_rows + k] / A[n_rows - 1, n_rows - 1]
+        
+        for i in range(n_rows - 2, -1, -1):
+            for k in range(n_solutions):
+                suma = 0
+                for j in range(i + 1, n_rows):
+                    suma += A[i, j] * solucion[j, k]
+                solucion[i, k] = (A[i, n_rows + k] - suma) / A[i, i]
 
     return solucion
 
@@ -217,8 +235,8 @@ def matriz_aumentada(A: np.ndarray, b: np.ndarray) -> np.ndarray:
         A = np.array(A, dtype=float)
     if not isinstance(b, np.ndarray):
         b = np.array(b, dtype=float)
-    assert A.shape[0] == b.shape[0], "Las dimensiones de A y b no coinciden."
-    return np.hstack((A, b.reshape(-1, 1)))
+    # assert A.shape[0] == b.shape[0], "Las dimensiones de A y b no coinciden."
+    return np.hstack((A, b))
 
 
 # ####################################################################
